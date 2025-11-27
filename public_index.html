@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gemini Chatbot Example</title>
+  <style>
+    body { font-family: sans-serif; margin: 30px; }
+    #chat { border: 1px solid #999; padding: 15px; width: 400px; height: 350px; overflow-y: auto; background: #f9f9f9; }
+    .msg { margin-bottom: 12px; }
+    .user { color: blue; font-weight: bold; }
+    .bot { color: green; font-weight: bold; }
+    #inputRow { margin-top: 20px; display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Gemini Chatbot Web Demo</h2>
+  <div id="chat"></div>
+  <div id="inputRow">
+    <input type="text" id="message" placeholder="Type your message..." style="flex:1;">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+  <script>
+    const chatDiv = document.getElementById('chat');
+    const input = document.getElementById('message');
+
+    function appendMessage(sender, text) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'msg';
+      msgDiv.innerHTML = `<span class="${sender}">${sender === 'user' ? 'You' : 'Gemini'}:</span> ${text}`;
+      chatDiv.appendChild(msgDiv);
+      chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      appendMessage('user', text);
+      input.value = '';
+      appendMessage('bot', '...');
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        chatDiv.lastChild.textContent = `Gemini: ${data.response}`;
+      } catch (err) {
+        chatDiv.lastChild.textContent = "Gemini: Sorry, error occurred!";
+      }
+    }
+
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
